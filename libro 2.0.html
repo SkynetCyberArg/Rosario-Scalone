@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Gringo – Rosario Scalone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #8B4513;
+            --secondary: #D2B48C;
+            --dark: #3E2723;
+            --light: #F5F5DC;
+            --accent: #5D4037;
+            --success: #4CAF50;
+            --danger: #F44336;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f9f3e9, #e8d8c3);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: var(--accent);
+            font-size: 1.4rem;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .btn-edit {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-read {
+            background: var(--secondary);
+            color: var(--dark);
+        }
+
+        .btn-save {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn i {
+            font-size: 1.2rem;
+        }
+
+        .book-container {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-list li {
+            margin-bottom: 12px;
+        }
+
+        .nav-list a {
+            display: block;
+            padding: 10px 15px;
+            color: var(--dark);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+            background: var(--light);
+        }
+
+        .nav-list a:hover, .nav-list a.active {
+            background: var(--secondary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .content {
+            flex: 1;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            min-height: 600px;
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title i {
+            background: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .edit-mode .editable {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 15px;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+
+        .edit-mode .editable:hover {
+            border-color: var(--primary);
+        }
+
+        .editable:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .image-container {
+            text-align: center;
+            margin: 25px 0;
+            padding: 15px;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .image-container p {
+            margin-top: 10px;
+            font-style: italic;
+            color: #666;
+        }
+
+        .add-controls {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .add-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            background: var(--secondary);
+            color: var(--dark);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .add-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .chapter-list {
+            list-style: none;
+        }
+
+        .chapter-list li {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: var(--light);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chapter-list li:hover {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .chapter-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chapter-actions button {
+            background: none;
+            border: none;
+            color: var(--dark);
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+
+        .chapter-actions button:hover {
+            color: var(--primary);
+        }
+
+        .read-mode .editable {
+            min-height: auto;
+            border: none;
+            padding: 0;
+            background: none;
+        }
+
+        .read-mode .add-controls,
+        .read-mode .image-container.add-placeholder,
+        .read-mode .chapter-actions {
+            display: none !important;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: var(--success);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .book-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                position: relative;
+                top: 0;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>El Gringo</h1>
+            <div class="subtitle">Por Rosario Scalone</div>
+            <div class="controls">
+                <button id="editBtn" class="btn btn-edit">
+                    <i class="fas fa-edit"></i> Modo Edición
+                </button>
+                <button id="readBtn" class="btn btn-read">
+                    <i class="fas fa-book"></i> Modo Lectura
+                </button>
+                <button id="saveBtn" class="btn btn-save">
+                    <i class="fas fa-save"></i> Guardar Progreso
+                </button>
+            </div>
+        </header>
+        
+        <div class="book-container">
+            <div class="sidebar">
+                <h2>Contenido del Libro</h2>
+                <ul class="nav-list">
+                    <li><a href="#portada" class="active">Portada</a></li>
+                    <li><a href="#contratapa">Contratapa</a></li>
+                    <li><a href="#indice">Índice</a></li>
+                    <li><a href="#capitulo1">Capítulo 1: Raíces Sicilianas</a></li>
+                    <li><a href="#capitulo2">Capítulo 2: Guerra y Supervivencia</a></li>
+                    <li><a href="#capitulo3">Capítulo 3: El Viaje a América</a></li>
+                    <li><a href="#capitulo4">Capítulo 4: Buenos Aires y el Primer Trabajo</a></li>
+                    <li><a href="#capitulo5">Capítulo 5: Amor y Perdida</a></li>
+                    <li><a href="#capitulo6">Capítulo 6: El Gringo en el Chaco</a></li>
+                    <li><a href="#capitulo7">Capítulo 7: Familia y Éxito</a></li>
+                    <li><a href="#capitulo8">Capítulo 8: Raíces Argentinas</a></li>
+                </ul>
+                
+                <h2 style="margin-top: 30px;">Gestión</h2>
+                <ul class="nav-list">
+                    <li><a href="#" id="addChapterBtn">Agregar Capítulo</a></li>
+                    <li><a href="#" id="exportBtn">Exportar Libro</a></li>
+                </ul>
+            </div>
+            
+            <div class="content">
+                <!-- Portada -->
+                <section id="portada" class="book-section">
+                    <div class="section-title">
+                        <i class="fas fa-book-open"></i>
+                        <h2>Portada</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="title">
+                        <h1 style="text-align: center; color: var(--primary); font-size: 3.5rem; margin: 40px 0;">El Gringo</h1>
+                        <h2 style="text-align: center; font-size: 2rem; margin: 20px 0;">Por Rosario Scalone</h2>
+                        <p style="text-align: center; margin-top: 40px; font-style: italic;">Basado en la vida real del autor</p>
+                    </div>
+                    
+                    <div class="image-container add-placeholder">
+                        <p>Agrega una imagen para la portada</p>
+                        <div class="add-controls">
+                            <button class="add-btn" data-action="add-image" data-section="portada">
+                                <i class="fas fa-images"></i> Agregar Imagen
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Contratapa -->
+                <section id="contratapa" class="book-section" style="margin-top: 40px;">
+                    <div class="section-title">
+                        <i class="fas fa-info-circle"></i>
+                        <h2>Contratapa</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="back-cover">
+                        <p style="text-align: center; font-style: italic; margin: 20px 0;">
+                            "Una historia de inmigración, lucha y amor en dos mundos: Sicilia y Argentina..."
+                        </p>
+                        <p style="margin: 20px 0;">
+                            Nacido en 1926 en las faldas del Etna, Rosario Scalone vivió la infancia humilde de la Sicilia rural, 
+                            la dureza de la Segunda Guerra Mundial, el trauma del exilio y la reconstrucción de una vida nueva en Argentina. 
+                            Apodado “El Gringo” por su fuerza y carácter, su historia es el retrato de una generación que cruzó océanos 
+                            en busca de dignidad.
+                        </p>
+                        <p style="margin: 20px 0;">
+                            Esta obra, inspirada en su autobiografía, es un homenaje a los inmigrantes que sembraron raíces en tierras ajenas, 
+                            llevando consigo el honor, el trabajo y el recuerdo eterno de su patria.
+                        </p>
+                    </div>
+                    
+                    <div class="image-container add-placeholder">
+                        <p>Agrega una imagen para la contratapa</p>
+                        <div class="add-controls">
+                            <button class="add-btn" data-action="add-image" data-section="contratapa">
+                                <i class="fas fa-images"></i> Agregar Imagen
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Índice -->
+                <section id="indice" class="book-section" style="margin-top: 40px;">
+                    <div class="section-title">
+                        <i class="fas fa-list"></i>
+                        <h2>Índice</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="index">
+                        <ul class="chapter-list">
+                            <li>Prólogo: Las raíces de un destino <span style="float: right;">5</span></li>
+                            <li>Capítulo 1: Raíces Sicilianas <span style="float: right;">9</span></li>
+                            <li>Capítulo 2: Guerra y Supervivencia <span style="float: right;">24</span></li>
+                            <li>Capítulo 3: El Viaje a América <span style="float: right;">42</span></li>
+                            <li>Capítulo 4: Buenos Aires y el Primer Trabajo <span style="float: right;">67</span></li>
+                            <li>Capítulo 5: Amor y Pérdida <span style="float: right;">89</span></li>
+                            <li>Capítulo 6: El Gringo en el Chaco <span style="float: right;">105</span></li>
+                            <li>Capítulo 7: Familia y Éxito <span style="float: right;">123</span></li>
+                            <li>Capítulo 8: Raíces Argentinas <span style="float: right;">141</span></li>
+                            <li>Epílogo: Legado de un inmigrante <span style="float: right;">158</span></li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- Capítulos -->
+                <section id="capitulo1" class="book-section" style="margin-top: 40px;">
+                    <div class="section-title">
+                        <i class="fas fa-book"></i>
+                        <h2>Capítulo 1: Raíces Sicilianas</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="chapter1">
+                        <p>
+                            Comenzaba la primavera Siciliana de 1926 cuando un pujante pueblo bañado por el Mar Jonico y a los pies del majestuoso volcán Etna, una familia humilde recibió con beneplácito el nacimiento de su primer hijo con vida, dado que en tres oportunidades anteriores se habían malogrado otras tantas ilusiones de ver el fruto de su amor.
+                        </p>
+                        <p>
+                            Fue incalculable la alegría del numeroso parentesco, principalmente de parte de la madre, que venían de familia campesina dispersos en la ladera fértil entre Taormina y Catania, la cual poblaron desde más de cien años atrás; gente buena, creyente, y como tal supersticiosa. Como si hubiese llegado el Mesías, la gran mayoría bajó a visitar al recién nacido con su donativo, como era la vieja costumbre.
+                        </p>
+                        <p>
+                            También era costumbre llamar al primogénito con el nombre de los abuelos paternos. Esto produjo un revuelo, aludiendo que dos de los nacidos anteriormente habían muerto por intentar llamarlos Francisca y José como los abuelos paternos, y si quisieran que este viviera deberían llamarlo Rosario como el abuelo materno. Aquí el primer castigo para el pequeño recién nacido, si consideramos que en España este nombre es de mujer.
+                        </p>
+                        <p>
+                            El pequeño Rosario era débil y todas las enfermedades les eran propicias. A los tres años la cigüeña le trajo un hermanito, que como buenos Sicilianos lo llamaron también José. Cuando este tenía nueve meses, Rosario estaba muy enfermo con bronquitis y fiebre altísima, sin esperanzas de sobrevivir. Mientras se le prestaban todas las atenciones, se descuidaron del pequeño José que contrajo el mismo mal y repentinamente falleció.
+                        </p>
+                        <p>
+                            Pero el destino no quiso: Rosario se salvó. Como consecuencia, le apareció hernia en los testículos por la cual usó cinto suspensor hasta los siete años. La madre hizo promesa a San Alfio: si sanaba a su hijo, le llevaría una vela tan alta como Rosario, comprada con dinero de limosna no mayor de un centavo a cada uno, y la llevaría descalza caminando hasta el santuario a diez kilómetros.
+                        </p>
+                        <p>
+                            En este interín, intervino un médico que en el pueblo lo consideraban “médico loco”. Tuvo a Rosario más de seis horas colgado con los pies en alto mientras con sus dedos acomodaba la parte herniada. Le puso un cinto nuevo y lo fajó, con la orden de no tocarlo por treinta días. Pasó el tiempo y el pequeño Rosario se curó. La madre cumplió con su promesa.
+                        </p>
+                    </div>
+                </section>
+                
+                <section id="capitulo2" class="book-section" style="margin-top: 40px;">
+                    <div class="section-title">
+                        <i class="fas fa-book"></i>
+                        <h2>Capítulo 2: Guerra y Supervivencia</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="chapter2">
+                        <p>
+                            Transcurría el 1935 cuando Rosario frecuentaba el tercer grado elemental. Un día, con toda inocencia, comunicó a su compañero de banco que pronto la cigüeña le traería un hermanito. Su interlocutor no tardó en decirle que lo de la cigüeña era una fábula. Al llegar a casa, Rosario le reprochó a su madre haberlo engañado. Acordé a la época, el niño recibió varias bofetadas por falta de respeto sin recibir aclaraciones.
+                        </p>
+                        <p>
+                            Al año siguiente, Rosario se quedó cerca de la escuela a jugar con otros chicos. Su padre, inquieto por la tardanza, fue a buscarlo y el niño, por instinto de conservación, salió corriendo. El genitor, enfurecido, descargó su ira contra el pequeño con un cinto de cuero hasta dejarlo exhausto. Antes existía la creencia de que a los golpes se hacen los hombres.
+                        </p>
+                        <p>
+                            Hasta terminado el sexto grado, Rosario frecuentó varios oficios: pintor, zapatero, fiambrero, confitero. Terminada la escuela elemental, la madre pretendía que siguiese los estudios, pero Rosario había probado la recompensa material rápida que otorgan los trabajos manuales. Empezó a trabajar de carpintero y después aserrador porque ganaba más.
+                        </p>
+                        <p>
+                            Iniciada la Segunda Guerra Mundial y con el desembarco de los Aliados en Sicilia, los hombres de capital se refugiaron en casas dispersas en la ladera del Monte Etna. Rosario y su familia también dejaron el pueblo. Avanzada la guerra, comenzaron los bombardeos y el cierre de negocios.
+                        </p>
+                        <p>
+                            Rosario, joven y nacionalista, recorría diariamente los cinco kilómetros al pueblo para verificar que la fábrica de toneles y la bodega no hubieran sufrido daño. Luego se dirigía al puerto o a la playa donde descargaban barcazas para el ejército. La paga: víveres como harina, fideos, salsa. La bolsa de harina pesaba cien kilos, y debían llevarla desde la barcaza hasta tierra firme, recorriendo ciento setenta metros de arena con la bolsa al hombro.
+                        </p>
+                        <p>
+                            Una tarde, aparecieron seis soldados alemanes que pidieron permiso para emplazar morteros en la finca. Al día siguiente, Rosario vio a unos cien soldados canadienses caminando por el lecho de un río, juntando zarzamoras. Fue en ese instante que el bravo Siciliano sintió el dolor de la derrota, presintió la nación subyugada y, colmado de cólera, llegó a su morada y rompió en llanto.
+                        </p>
+                    </div>
+                </section>
+                
+                <section id="capitulo3" class="book-section" style="margin-top: 40px;">
+                    <div class="section-title">
+                        <i class="fas fa-book"></i>
+                        <h2>Capítulo 3: El Viaje a América</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="chapter3">
+                        <p>
+                            Terminada la guerra a finales de 1945, era difícil conseguir trabajo. Su madre decidió enviarlo a América. Escribió al hermano del padre en EE.UU., pero no obtuvo respuesta. Entonces optó por escribir a un hermano suyo en Buenos Aires, quien accedió y envió el acta de llamada.
+                        </p>
+                        <p>
+                            Recibida la conformidad, la pobre madre comenzó la odisea para conseguir certificados: de salud, de católico, de no comunista, buco dental, estudios, conducta, y el dinero para el pasaje. Obtenidos todos los requisitos, llegó la hora de la despedida. En la estación, más de cincuenta amigos y parientes despidieron al neo aventurero. Cada uno le hizo un encargo: “escribime”, “llamame”, “si no te veo más feliz, muerte”.
+                        </p>
+                        <p>
+                            Al día siguiente llegó a Nápoles, donde embarcó en el vapor Santa Cruz de bandera panameña. En el camarote eran más de 150. El viaje fue bastante bueno, con escalas en Canarias, Santos y Río de Janeiro. La llegada a Buenos Aires se produjo el 31 de diciembre de 1948. Rosario y su tío tocayo se reconocieron mutuamente. Después de retirar el pequeño baúl, se dirigieron a la casa del tío, que se aprestaban a recibir el año nuevo.
+                        </p>
+                        <p>
+                            Vanos fueron todos los intentos para integrar a Rosario a los festejos esa noche. El encontraba alivio solo en el llanto que mojaba sus mejillas, bálsamo a su corazón destrozado por la partida de su tierra.
+                        </p>
+                    </div>
+                </section>
+                
+                <section id="capitulo4" class="book-section" style="margin-top: 40px;">
+                    <div class="section-title">
+                        <i class="fas fa-book"></i>
+                        <h2>Capítulo 4: Buenos Aires y el Primer Trabajo</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="chapter4">
+                        <p>
+                            Al séptimo día, llevaron una carta de recomendación a un señor del Banco Central, quien consiguió por teléfono que tomaran como empleado a Rosario en la Corporación de Transporte de la Ciudad de Buenos Aires.
+                        </p>
+                        <p>
+                            Al presentarse, un empleado le dijo: “Usted solicitó de carpintero pero no hay vacantes, ¿hay de limpia coches quiere?”. El pobre le preguntó a su tío si eso era trabajo. “Sí”, contestó. “Entonces meta”, dijo Rosario.
+                        </p>
+                        <p>
+                            A los dos días se encontró en la estación de tranvías Las Heras, con un cajón, una escoba, una regadera, un escobón y un trapo de rejilla, desde las 21 hasta las 6 de la mañana, desinfectando y barriendo tranvías. Era verdaderamente insalubre. No tardó en contagiarse de una alergia que le tomó las piernas y subió hacia la parte húmeda. El cambio de clima y los tres meses de trasnochar le produjeron la pérdida de 11 kg.
+                        </p>
+                        <p>
+                            En esos meses conoció a Lula, hermana menor de la esposa de su tío. Con sus quince años, era la única persona que comprendía y amaba a Rosario. Él descubrió que en su compañía olvidaba el pasado. Rosario decidió solventar los gastos de Lula a espaldas de los tíos, lo que provocó tirantez hasta que un día, para no revelar el secreto, se fue de casa y habitó en una pensión familiar de Leandro N. Alem.
+                        </p>
+                    </div>
+                </section>
+                
+                <section id="capitulo5" class="book-section" style="margin-top: 40px;">
+                    <div class="section-title">
+                        <i class="fas fa-book"></i>
+                        <h2>Capítulo 5: Amor y Pérdida</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="chapter5">
+                        <p>
+                            Los tíos se opusieron al noviazgo, alegando que Rosario era “derrochón”, inmundo en su trabajo y que su enfermedad era de cuidado. Lula era huérfana de madre, pero su padre, diez años antes, había abandonado llevándose una suculenta suma de dinero de la lotería Nacional.
+                        </p>
+                        <p>
+                            Rosario decidió viajar a Mendoza para encontrar al padre y pedir su consentimiento. Lo encontró fácilmente en una finca de Giol. Convino que recibiría a su hija unos días y luego viajarían juntos a Buenos Aires para la boda.
+                        </p>
+                        <p>
+                            Pero a los cinco días, Lula envió un telegrama: “Bajé urgente por motivo difícil de explicar”. Al llegar, Rosario supo que el padre había pretendido abusar de su hija. Tras una acalorada discusión, se trenzaron a golpes. La policía intervino, y el comisario convenció al viejo de dar su consentimiento para casarse.
+                        </p>
+                        <p>
+                            Se convino la boda para el viernes. Pero el jueves, dos celadoras con orden de captura se llevaron a Lula, pues el padre había denunciado que era menor. Rosario consultó a un abogado, quien le aconsejó salir del límite provincial para no ser perseguido. Siguiendo ese consejo, Rosario tomó un boleto de segunda clase para el Chaco, mejor dicho, Resistencia.
+                        </p>
+                        <p>
+                            Comenzó el carteo con Lula. Las primeras cartas fueron consoladoras, luego amorosas. La última decía: “Vino a verme tu tía, mi hermana, aquí no aguanto más, te espero hasta fin de mes, de lo contrario me voy con ella”. El destino quiso que la carta llegara después de la fecha del plazo. Jamás hubo otra comunicación entre ellos.
+                        </p>
+                    </div>
+                </section>
+                
+                <section id="capitulo6" class="book-section" style="margin-top: 40px;">
+                    <div class="section-title">
+                        <i class="fas fa-book"></i>
+                        <h2>Capítulo 6: El Gringo en el Chaco</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="chapter6">
+                        <p>
+                            Rosario se radicó en el pueblo vecino “Charata”, trabajando de carpintero con fuerza y perseverancia como jamás lo había hecho. En su primera entrevista con su nuevo patrón, cuando le preguntaron qué sabía hacer, respondió: “Lo que me manden”. Al preguntarle cuánto pretendía ganar, contestó: “Lo que me merezco, siempre que sea lo suficiente para vivir”.
+                        </p>
+                        <p>
+                            Empezó el lunes con diez ventanas vidrieras y el sábado siguiente las tenía completas. La paga fue de 12 pesos por día, luego 15, luego 20, y al mes el dueño lo puso a trabajar por tanto que jamás ganó menos de 250 pesos semanales. A los ocho meses, vendieron la carpintería. Rosario preparó 20 puertas y 50 ventanas, que fueron la base de su carpintería propia.
+                        </p>
+                        <p>
+                            Habitaba en una pensión, ocupaba dos piezas y un pedazo de galería donde trabajaba. A las mujeres ni las miraba, se sentía muy ofendido y culpable de la supuesta infelicidad de Lula. Al alejarse del trabajo de limpia coches, le desapareció la enfermedad y recuperó los kilos perdidos.
+                        </p>
+                        <p>
+                            Un buen día, una hermosa señorita recién llegada del campo le preguntó el camino a la pensión. Rosario, con modales no muy corteses, le indicó el camino. Cuando la joven se aprestaba a darle las gracias, él le contestó: “No hay por qué darlas, guárdelas”. Esta frase impactó a la dama, por encontrar el primer hombre que no la cumplimentaba por su belleza.
+                        </p>
+                        <p>
+                            No tardaron en amistarse y descubrir que lo de ellos era amor. Rosario estaba quemado y dudaba creer en las palabras de una mujer. Insistió en que solo por amor a un hijo sería capaz de casarse. La muchacha supo comprender y valientemente aceptó el desafío. Nueve meses después nació un hermoso niño. Quince días después, cumplió su palabra y se casaron con el bautismo de la criatura.
+                        </p>
+                    </div>
+                </section>
+                
+                <section id="capitulo7" class="book-section" style="margin-top: 40px;">
+                    <div class="section-title">
+                        <i class="fas fa-book"></i>
+                        <h2>Capítulo 7: Familia y Éxito</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="chapter7">
+                        <p>
+                            Rosario habitaba casa alquilada y había construido todos sus muebles. Formó su hogar, solo le faltaban las máquinas de carpintería. Un pariente de su esposa lo indujo a comprarlas, pero al momento de pagar, el pariente se negó. Rosario vendió la bicicleta, el escritorio y la radio, y recibió la colaboración de un médico amigo, quien le dijo: “No espero que me lo devuelvas, solo pretendo que cuando puedas hagas bien a otros”.
+                        </p>
+                        <p>
+                            Consiguió un socio y a los tres años se separaron de común acuerdo porque habían ganado tanto dinero que alcanzó para armar otra carpintería y comprar camioneta. Promediaba el 1955 cuando el hogar del Gringo recibió con beneplácito la llegada de su segunda hija, una nena sana y fuerte, que en homenaje a la tierra que lo hospedaba la anotó con el nombre de Argentina, apodada “China”.
+                        </p>
+                        <p>
+                            El Gringo Rosario medía 1,74 m y jamás pesó más de 70 kg. Su fama de forzudo era conocida. Un día, después de una discusión, llevó sobre su hombro dos bolsas de harina de 70 kg cada una por una distancia de 440 metros. Para demostrar que no estaba terminado, las llevó a su casa, a 200 metros más. En otra oportunidad cargó 210 kg por 30 metros. En bicicleta era un fenómeno. Pero siempre afirmaba que lo suyo era fuerza de voluntad, no física.
+                        </p>
+                        <p>
+                            En 1959 eran cuatro los hijos. En 1960 compró otra propiedad con casa grande y un auto rural seminuevo. Vendió la carpintería con su primera casa por un millón de pesos y depositó el dinero en varios comercios que le pagaban el 2% mensual, suficiente para vivir.
+                        </p>
+                    </div>
+                </section>
+                
+                <section id="capitulo8" class="book-section" style="margin-top: 40px;">
+                    <div class="section-title">
+                        <i class="fas fa-book"></i>
+                        <h2>Capítulo 8: Raíces Argentinas</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="chapter8">
+                        <p>
+                            Aburrido de no hacer nada, tomó patente municipal de constructor. Subdividió la propiedad en cinco fracciones, vendió dos y con lo recaudado construyó una nueva casa. La alquiló al jefe de Y.P.F. y luego la vendió en otro millón de pesos, considerándose millonario.
+                        </p>
+                        <p>
+                            Organizó un viaje a Buenos Aires. Visitó a los tíos. Las disculpas no fueron necesarias; los once años habían borrado todo. Le dijeron que Lula se había casado con un empleado y que tenía un hijo de 8 años y era feliz. Rosario se alegró ante tan agradable noticia, que lo aliviaba de supuesta culpa.
+                        </p>
+                        <p>
+                            El 8 de julio de 1964 fue un día de luto: su última nena, de ocho meses, falleció tras una vacuna antipoliomielítica, al estar convaleciente de otra enfermedad. El médico amigo les dijo: “No sean exagerados”, pero mientras se dirigían a casa, la niña dejó de existir.
+                        </p>
+                        <p>
+                            Rosario comunicó el deceso al cura párroco, quien se empecinó en negarle el paso por la iglesia al no estar bautizada. Sin piedad, condenó a la tumba de la inocente a ser la única pagana del cementerio. Esta actitud alejó al Gringo y su familia de las obligaciones cristianas futuras.
+                        </p>
+                        <p>
+                            Estos acontecimientos agudizaron su materialismo temporal. Llevó a su familia a recorrer el país: Salta, Tucumán, Catamarca, La Rioja, San Juan, Mendoza, San Luis, Córdoba, Santa Fe y Corrientes. Once meses después, el alumbramiento de una nueva nena (Susy) llenó el vacío reinante.
+                        </p>
+                        <p>
+                            Florecientes resultaron sus negocios de compra, venta y permuta. Adquirió varias propiedades, entre ellas dos quintas periféricas de 34 hectáreas atravesadas por la ruta asfaltada. Confío su explotación a la hermana de su esposa. Compró tractor y herramientas, formando una sociedad para ampliar la explotación agraria. Fue un excelente autodidacta en la materia.
+                        </p>
+                    </div>
+                </section>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Aplicación para crear "El Gringo" por Rosario Scalone - © 2025</p>
+        </footer>
+    </div>
+    
+    <div id="notification" class="notification">Progreso guardado exitosamente</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Estado inicial
+            let editMode = true;
+            const bookContainer = document.querySelector('.book-container');
+            const notification = document.getElementById('notification');
+            
+            // Cargar datos guardados
+            loadBookData();
+            
+            // Botones de modo
+            document.getElementById('editBtn').addEventListener('click', function() {
+                editMode = true;
+                bookContainer.classList.add('edit-mode');
+                bookContainer.classList.remove('read-mode');
+                updateNavLinks();
+            });
+            
+            document.getElementById('readBtn').addEventListener('click', function() {
+                editMode = false;
+                bookContainer.classList.remove('edit-mode');
+                bookContainer.classList.add('read-mode');
+                updateNavLinks();
+            });
+            
+            // Guardar progreso
+            document.getElementById('saveBtn').addEventListener('click', saveBookData);
+            
+            // Agregar capítulo
+            document.getElementById('addChapterBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                addNewChapter();
+            });
+            
+            // Exportar libro
+            document.getElementById('exportBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Funcionalidad de exportación: En una versión avanzada, esto generaría un PDF o archivo imprimible.');
+            });
+            
+            // Manejo de clics en imagen
+            document.querySelectorAll('[data-action="add-image"]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const section = this.getAttribute('data-section');
+                    addImageToSection(section);
+                });
+            });
+            
+            // Actualizar enlaces de navegación
+            function updateNavLinks() {
+                document.querySelectorAll('.nav-list a').forEach(link => {
+                    link.classList.remove('active');
+                });
+            }
+            
+            // Agregar nuevo capítulo
+            function addNewChapter() {
+                const chapterCount = document.querySelectorAll('[id^="capitulo"]').length + 1;
+                const content = document.querySelector('.content');
+                
+                const newChapter = document.createElement('section');
+                newChapter.id = `capitulo${chapterCount}`;
+                newChapter.className = 'book-section';
+                newChapter.style.marginTop = '40px';
+                
+                newChapter.innerHTML = `
+                    <div class="section-title">
+                        <i class="fas fa-book"></i>
+                        <h2>Capítulo ${chapterCount}: [Título del capítulo]</h2>
+                    </div>
+                    <div class="editable" contenteditable="true" data-section="chapter${chapterCount}">
+                        <p>Empieza a escribir aquí el contenido de tu capítulo...</p>
+                    </div>
+                    
+                    <div class="image-container add-placeholder">
+                        <p>Agrega una imagen para este capítulo</p>
+                        <div class="add-controls">
+                            <button class="add-btn" data-action="add-image" data-section="capitulo${chapterCount}">
+                                <i class="fas fa-images"></i> Agregar Imagen
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                content.appendChild(newChapter);
+                
+                // Agregar a la navegación
+                const navList = document.querySelector('.nav-list');
+                const newLink = document.createElement('li');
+                newLink.innerHTML = `<a href="#capitulo${chapterCount}">Capítulo ${chapterCount}</a>`;
+                navList.insertBefore(newLink, navList.children[navList.children.length - 2]);
+                
+                // Agregar evento al nuevo botón de imagen
+                newChapter.querySelector('[data-action="add-image"]').addEventListener('click', function() {
+                    addImageToSection(`capitulo${chapterCount}`);
+                });
+                
+                // Mostrar notificación
+                showNotification(`Capítulo ${chapterCount} agregado`);
+            }
+            
+            // Agregar imagen a sección
+            function addImageToSection(sectionId) {
+                const section = document.getElementById(sectionId);
+                if (!section) return;
+                
+                const imageContainer = section.querySelector('.image-container.add-placeholder');
+                if (imageContainer) {
+                    const images = [
+                        'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                        'https://images.unsplash.com/photo-1469474968028-56623f02e42e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80',
+                        'https://plus.unsplash.com/premium_photo-1661881282167-8b392d021631?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80'
+                    ];
+                    const randomImage = images[Math.floor(Math.random() * images.length)];
+                    
+                    imageContainer.innerHTML = `
+                        <img src="${randomImage}" alt="Imagen para ${sectionId}">
+                        <p>Imagen agregada - Puedes editar el texto de la descripción</p>
+                    `;
+                    showNotification('Imagen agregada a la sección');
+                }
+            }
+            
+            // Guardar datos del libro
+            function saveBookData() {
+                const bookData = {
+                    lastSaved: new Date().toISOString(),
+                    sections: {}
+                };
+                
+                document.querySelectorAll('.editable').forEach(el => {
+                    const section = el.getAttribute('data-section');
+                    bookData.sections[section] = el.innerHTML;
+                });
+                
+                localStorage.setItem('elGringoBookData', JSON.stringify(bookData));
+                showNotification('Libro guardado exitosamente');
+            }
+            
+            // Cargar datos del libro
+            function loadBookData() {
+                const savedData = localStorage.getItem('elGringoBookData');
+                if (savedData) {
+                    const bookData = JSON.parse(savedData);
+                    Object.keys(bookData.sections).forEach(section => {
+                        const el = document.querySelector(`[data-section="${section}"]`);
+                        if (el) {
+                            el.innerHTML = bookData.sections[section];
+                        }
+                    });
+                }
+            }
+            
+            // Mostrar notificación
+            function showNotification(message) {
+                notification.textContent = message;
+                notification.classList.add('show');
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Establecer modo inicial
+            if (editMode) {
+                bookContainer.classList.add('edit-mode');
+            } else {
+                bookContainer.classList.add('read-mode');
+            }
+        });
+    </script>
+</body>
+</html>
